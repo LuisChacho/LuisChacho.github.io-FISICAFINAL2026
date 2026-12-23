@@ -6,12 +6,12 @@ const INITIAL_TIME_SECONDS = 70 * 60; // 70 minutos
 const MAX_VIOLATIONS = 3;
 const MAX_ATTEMPTS = 2; // 1 oficial + 1 adicional
 
-// BANCO COMPLETO DE 60 PREGUNTAS DE FÍSICA
+// BANCO COMPLETO DE 60 PREGUNTAS DE FÍSICA (CON MRU/MRUV VECTORIAL Y DESPEJE DE FÓRMULAS)
 const rawExamData = [
-  // 1 - 40 (Base original)
+  // 1 - 12: Unidades SI, Conversiones, Despeje de Fórmulas, MRU y MRUV Vectorial
   { topic: "Unidades SI", text: "La unidad de medida de la fuerza en el Sistema Internacional (SI) expresada en unidades fundamentales es:", options: ["$\\text{kg}\\cdot\\text{m}/\\text{s}^2$", "$\\text{kg}\\cdot\\text{m}^2/\\text{s}^2$", "$\\text{kg}\\cdot\\text{m}/\\text{s}$", "$\\text{N}\\cdot\\text{m}$"], correct: 0 },
   { topic: "Conversión de Unidades", text: "Un vehículo viaja a una rapidez de $108\\text{ km/h}$. Su equivalencia en el Sistema Internacional ($\\text{m/s}$) es:", options: ["$30\\text{ m/s}$", "$25\\text{ m/s}$", "$36\\text{ m/s}$", "$15\\text{ m/s}$"], correct: 0 },
-  { topic: "Vectores Fundamentales", text: "Dado el vector $\\vec{A} = (3\\hat{\\imath} - 4\\hat{\\jmath})\\text{ m}$, determinar su módulo y su dirección respecto al eje $+x$:", options: ["$|\\vec{A}| = 5\\text{ m}$, $\\theta = -53.13^\\circ$", "$|\\vec{A}| = 7\\text{ m}$, $\\theta = 53.13^\\circ$", "$|\\vec{A}| = 5\\text{ m}$, $\\theta = 126.87^\\circ$", "$|\\vec{A}| = 25\\text{ m}$, $\\theta = -36.87^\\circ$"], correct: 0 },
+  { topic: "Despeje de Fórmulas", text: "De la fórmula de la Segunda Ley de Newton $F = m \\cdot a$, al despejar la masa $m$ se obtiene:", options: ["$m = \\frac{F}{a}$", "$m = F \\cdot a$", "$m = \\frac{a}{F}$", "$m = F - a$"], correct: 0 },
   { topic: "Unidades SI - Energía", text: "El Joule ($\\text{J}$) es la unidad SI de trabajo y energía. En unidades fundamentales equivale a:", options: ["$\\text{kg}\\cdot\\text{m}^2/\\text{s}^2$", "$\\text{kg}\\cdot\\text{m}/\\text{s}^2$", "$\\text{kg}\\cdot\\text{m}/\\text{s}$", "$\\text{N}/\\text{m}$"], correct: 0 },
   { topic: "MRU Vectorial", text: "Un dron se desplaza desde $\\vec{r}_0 = (4\\hat{\\imath} + 2\\hat{\\jmath})\\text{ m}$ hasta $\\vec{r}_f = (10\\hat{\\imath} - 6\\hat{\\jmath})\\text{ m}$ en $\\Delta t = 2\\text{ s}$. Calcular su velocidad constante $\\vec{v}$:", options: ["$\\vec{v} = (3\\hat{\\imath} - 4\\hat{\\jmath})\\text{ m/s}$", "$\\vec{v} = (6\\hat{\\imath} - 8\\hat{\\jmath})\\text{ m/s}$", "$\\vec{v} = (7\\hat{\\imath} - 2\\hat{\\jmath})\\text{ m/s}$", "$\\vec{v} = (14\\hat{\\imath} - 4\\hat{\\jmath})\\text{ m/s}$"], correct: 0 },
   { topic: "MRU Vectorial", text: "Un móvil tiene velocidad constante $\\vec{v} = (5\\hat{\\imath} - 12\\hat{\\jmath})\\text{ m/s}$. El módulo de su desplazamiento tras $3\\text{ s}$ es:", options: ["$39\\text{ m}$", "$51\\text{ m}$", "$15\\text{ m}$", "$36\\text{ m}$"], correct: 0 },
@@ -21,6 +21,8 @@ const rawExamData = [
   { topic: "MRUV Vectorial", text: "Con $\\vec{v}_0 = (3\\hat{\\imath} + 2\\hat{\\jmath})\\text{ m/s}$ y $\\vec{a} = (4\\hat{\\imath} - 2\\hat{\\jmath})\\text{ m/s}^2$, calcular el desplazamiento $\\Delta \\vec{r}$ tras $t = 2\\text{ s}$:", options: ["$\\Delta \\vec{r} = (14\\hat{\\imath} + 0\\hat{\\jmath})\\text{ m}$", "$\\Delta \\vec{r} = (10\\hat{\\imath} + 4\\hat{\\jmath})\\text{ m}$", "$\\Delta \\vec{r} = (12\\hat{\\imath} - 2\\hat{\\jmath})\\text{ m}$", "$\\Delta \\vec{r} = (8\\hat{\\imath} + 2\\hat{\\jmath})\\text{ m}$"], correct: 0 },
   { topic: "MRUV Vectorial", text: "La velocidad de un auto cambia de $\\vec{v}_1 = (2\\hat{\\imath} + 3\\hat{\\jmath})\\text{ m/s}$ a $\\vec{v}_2 = (8\\hat{\\imath} + 11\\hat{\\jmath})\\text{ m/s}$ en $\\Delta t = 2\\text{ s}$. Su aceleración media es:", options: ["$\\vec{a}_m = (3\\hat{\\imath} + 4\\hat{\\jmath})\\text{ m/s}^2$", "$\\vec{a}_m = (6\\hat{\\imath} + 8\\hat{\\jmath})\\text{ m/s}^2$", "$\\vec{a}_m = (5\\hat{\\imath} + 7\\hat{\\jmath})\\text{ m/s}^2$", "$\\vec{a}_m = (4\\hat{\\imath} + 3\\hat{\\jmath})\\text{ m/s}^2$"], correct: 0 },
   { topic: "MRUV Vectorial", text: "Un objeto reduce su velocidad de $\\vec{v}_0 = (20\\hat{\\imath})\\text{ m/s}$ al reposo en $t = 5\\text{ s}$. Su aceleración constante es:", options: ["$\\vec{a} = (-4\\hat{\\imath})\\text{ m/s}^2$", "$\\vec{a} = (4\\hat{\\imath})\\text{ m/s}^2$", "$\\vec{a} = (-100\\hat{\\imath})\\text{ m/s}^2$", "$\\vec{a} = (-5\\hat{\\imath})\\text{ m/s}^2$"], correct: 0 },
+
+  // 13 - 20: Cinemática (MRUV, Caída Libre, MCU, MCUV)
   { topic: "MRUV Escalar", text: "Un vehículo frena uniformemente de $20\\text{ m/s}$ a $10\\text{ m/s}$ recorriendo $30\\text{ m}$. La aceleración del móvil es:", options: ["$-5\\text{ m/s}^2$", "$-2.5\\text{ m/s}^2$", "$-3\\text{ m/s}^2$", "$-1.5\\text{ m/s}^2$"], correct: 0 },
   { topic: "Caída Libre", text: "Se deja caer una piedra desde el reposo desde una altura de $20\\text{ m}$ ($g = 10\\text{ m/s}^2$). El tiempo de caída es:", options: ["$2\\text{ s}$", "$4\\text{ s}$", "$1\\text{ s}$", "$3\\text{ s}$"], correct: 0 },
   { topic: "Lanzamiento Vertical", text: "Se lanza un objeto hacia arriba con $v_0 = 30\\text{ m/s}$ ($g = 10\\text{ m/s}^2$). La altura máxima alcanzada es:", options: ["$45\\text{ m}$", "$90\\text{ m}$", "$30\\text{ m}$", "$60\\text{ m}$"], correct: 0 },
@@ -29,6 +31,8 @@ const rawExamData = [
   { topic: "MCU - Aceleración", text: "Un punto en el borde de un disco de radio $R = 0.5\\text{ m}$ gira con $v = 4\\text{ m/s}$. La aceleración centrípeta es:", options: ["$32\\text{ m/s}^2$", "$16\\text{ m/s}^2$", "$8\\text{ m/s}^2$", "$4\\text{ m/s}^2$"], correct: 0 },
   { topic: "MCU - Período y Frecuencia", text: "Si un motor realiza $120\\text{ RPM}$ (revoluciones por minuto), su frecuencia $f$ en Hertz ($\\text{Hz}$) es:", options: ["$2\\text{ Hz}$", "$120\\text{ Hz}$", "$60\\text{ Hz}$", "$4\\text{ Hz}$"], correct: 0 },
   { topic: "MCUV", text: "Una rueda incrementa su velocidad angular de $\\omega_0 = 5\\text{ rad/s}$ a $\\omega_f = 25\\text{ rad/s}$ en $4\\text{ s}$. Su aceleración angular $\\alpha$ es:", options: ["$5\\text{ rad/s}^2$", "$10\\text{ rad/s}^2$", "$2.5\\text{ rad/s}^2$", "$20\\text{ rad/s}^2$"], correct: 0 },
+
+  // 21 - 40: Dinámica, Estática, Trabajo, Potencia y Energía
   { topic: "Leyes de Newton", text: "Sobre una masa de $m = 4\\text{ kg}$ actúa una fuerza neta de $12\\text{ N}$. La aceleración producida es:", options: ["$3\\text{ m/s}^2$", "$48\\text{ m/s}^2$", "$0.33\\text{ m/s}^2$", "$8\\text{ m/s}^2$"], correct: 0 },
   { topic: "Dinámica con Fricción", text: "Un bloque de $10\\text{ kg}$ es empujado con $50\\text{ N}$. Si la fuerza de fricción es $10\\text{ N}$, la aceleración es:", options: ["$4\\text{ m/s}^2$", "$5\\text{ m/s}^2$", "$6\\text{ m/s}^2$", "$3\\text{ m/s}^2$"], correct: 0 },
   { topic: "Dinámica - Plano Inclinado", text: "Un bloque de $m = 2\\text{ kg}$ se desliza sin fricción por un plano inclinado a $30^\\circ$ ($g = 10\\text{ m/s}^2$). La aceleración paralela al plano es:", options: ["$5\\text{ m/s}^2$", "$10\\text{ m/s}^2$", "$8.66\\text{ m/s}^2$", "$2.5\\text{ m/s}^2$"], correct: 0 },
@@ -50,12 +54,14 @@ const rawExamData = [
   { topic: "Trabajo Mecánico", text: "Para elevar un cuerpo de $10\\text{ kg}$ verticalmente a velocidad constante a una altura de $3\\text{ m}$ ($g = 10\\text{ m/s}^2$), el trabajo realizado es:", options: ["$300\\text{ J}$", "$30\\text{ J}$", "$100\\text{ J}$", "$600\\text{ J}$"], correct: 0 },
   { topic: "Energía Potencial Gravitatoria", text: "Un bloque de $5\\text{ kg}$ se encuentra a una altura de $12\\text{ m}$ sobre el suelo ($g = 10\\text{ m/s}^2$). Su energía potencial gravitatoria es:", options: ["$600\\text{ J}$", "$300\\text{ J}$", "$1200\\text{ J}$", "$60\\text{ J}$"], correct: 0 },
 
-  // 41 - 60 (Nuevos reactivos para completar 60)
+  // 41 - 45: Conversiones y Despeje de Fórmulas (en lugar de Vectores / Producto Escalar)
   { topic: "Conversión de Unidades", text: "Una velocidad de $72\\text{ km/h}$ equivale en el Sistema Internacional a:", options: ["$20\\text{ m/s}$", "$15\\text{ m/s}$", "$25\\text{ m/s}$", "$18\\text{ m/s}$"], correct: 0 },
   { topic: "Conversión de Unidades", text: "La densidad del agua es $1\\text{ g/cm}^3$. Expresada en $\\text{kg/m}^3$ corresponde a:", options: ["$1000\\text{ kg/m}^3$", "$100\\text{ kg/m}^3$", "$10\\text{ kg/m}^3$", "$10000\\text{ kg/m}^3$"], correct: 0 },
-  { topic: "Vectores - Producto Punto", text: "Dados $\\vec{A} = (2\\hat{\\imath} + 3\\hat{\\jmath})$ y $\\vec{B} = (4\\hat{\\imath} - 1\\hat{\\jmath})$, su producto escalar $\\vec{A}\\cdot\\vec{B}$ es:", options: ["$5$", "$11$", "$8$", "$-5$"], correct: 0 },
-  { topic: "Vectores - Suma", text: "La suma de los vectores $\\vec{A} = (5\\hat{\\imath} - 2\\hat{\\jmath})\\text{ m}$ y $\\vec{B} = (-2\\hat{\\imath} + 6\\hat{\\jmath})\\text{ m}$ es:", options: ["$(3\\hat{\\imath} + 4\\hat{\\jmath})\\text{ m}$", "$(7\\hat{\\imath} - 8\\hat{\\jmath})\\text{ m}$", "$(3\\hat{\\imath} - 4\\hat{\\jmath})\\text{ m}$", "$(-3\\hat{\\imath} + 4\\hat{\\jmath})\\text{ m}$"], correct: 0 },
-  { topic: "Vectores - Módulo", text: "El módulo del vector resultante $\\vec{R} = (6\\hat{\\imath} + 8\\hat{\\jmath})\\text{ N}$ es:", options: ["$10\\text{ N}$", "$14\\text{ N}$", "$2\\text{ N}$", "$48\\text{ N}$"], correct: 0 },
+  { topic: "Despeje de Fórmulas", text: "De la ecuación de energía elástica $E_e = \\frac{1}{2}kx^2$, al despejar la constante elástica $k$ se obtiene:", options: ["$k = \\frac{2E_e}{x^2}$", "$k = \\frac{E_e}{2x^2}$", "$k = \\sqrt{\\frac{2E_e}{x}}$", "$k = 2E_e \\cdot x^2$"], correct: 0 },
+  { topic: "Despeje de Fórmulas", text: "De la fórmula de aceleración centrípeta $a_c = \\frac{v^2}{R}$, al despejar el radio $R$ resulta:", options: ["$R = \\frac{v^2}{a_c}$", "$R = v^2 \\cdot a_c$", "$R = \\frac{a_c}{v^2}$", "$R = \\sqrt{\\frac{a_c}{v}}$"], correct: 0 },
+  { topic: "Despeje de Fórmulas", text: "En la ecuación de energía cinética $E_c = \\frac{1}{2}mv^2$, al despejar la rapidez $v$ se obtiene:", options: ["$v = \\sqrt{\\frac{2E_c}{m}}$", "$v = \\frac{2E_c}{m}$", "$v = \\sqrt{\\frac{E_c}{2m}}$", "$v = \\sqrt{2E_c m}$"], correct: 0 },
+
+  // 46 - 60: Cinemática, Dinámica, Estática, Trabajo, Potencia y Energía
   { topic: "MRU Escalar", text: "Un ciclista recorre $450\\text{ m}$ en $30\\text{ s}$ a velocidad constante. Su rapidez es:", options: ["$15\\text{ m/s}$", "$12\\text{ m/s}$", "$18\\text{ m/s}$", "$20\\text{ m/s}$"], correct: 0 },
   { topic: "MRU - Tiempo", text: "Si un automóvil avanza a $25\\text{ m/s}$ con velocidad constante, el tiempo que tarda en recorrer $1\\text{ km}$ es:", options: ["$40\\text{ s}$", "$25\\text{ s}$", "$50\\text{ s}$", "$20\\text{ s}$"], correct: 0 },
   { topic: "MRUV Escalar", text: "Un móvil parte del reposo con aceleración constante de $4\\text{ m/s}^2$. ¿Qué distancia recorre en los primeros $5\\text{ s}$?", options: ["$50\\text{ m}$", "$20\\text{ m}$", "$100\\text{ m}$", "$25\\text{ m}$"], correct: 0 },
@@ -85,6 +91,7 @@ let remainingSeconds = INITIAL_TIME_SECONDS;
 let studentData = { name: '', id: '' };
 let clientIP = 'No detectada';
 let lastViolationTimestamp = 0;
+let securityInitialized = false;
 
 // REFERENCIAS DOM
 const accessOverlay = document.getElementById('access-overlay');
@@ -311,15 +318,25 @@ function saveStateToStorage() {
     localStorage.setItem('eval_examData', JSON.stringify(examData));
 }
 
+/* RENDERIZADO SEGURO DE ECUACIONES (KATEX) */
 function renderMath(targetElement) {
+    if (!targetElement) return;
+    const executeRender = () => {
+        if (window.renderMathInElement) {
+            renderMathInElement(targetElement, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+        }
+    };
+
     if (window.renderMathInElement) {
-        renderMathInElement(targetElement, {
-            delimiters: [
-                {left: '$$', right: '$$', display: true},
-                {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-        });
+        executeRender();
+    } else {
+        setTimeout(executeRender, 300);
     }
 }
 
@@ -532,23 +549,32 @@ function startAdditionalAttempt() {
     startOverlay.classList.remove('hidden');
 }
 
-/* PROTOCOLOS DE SEGURIDAD */
+/* PROTOCOLOS DE SEGURIDAD (SIN FALSOS POSITIVOS AL CAMBIAR DE PREGUNTA) */
 function setupSecurity() {
+    if (securityInitialized) return;
+    securityInitialized = true;
+
+    // Bloquear clic derecho sin penalizar si fue un toque accidental entre casilleros
     document.addEventListener('contextmenu', e => {
         if (!examActive) return;
         e.preventDefault();
-        registerViolation('Clic derecho / menú contextual (intento de copiar)');
+        if (e.target.closest('#q-text') || e.target.closest('#options-box')) {
+            registerViolation('Clic derecho sobre el contenido de la pregunta (intento de copiar)');
+        }
     });
+
     document.addEventListener('copy', e => {
         if (!examActive) return;
         e.preventDefault();
         registerViolation('Intento de copiar texto (Copy)');
     });
+
     document.addEventListener('cut', e => {
         if (!examActive) return;
         e.preventDefault();
         registerViolation('Intento de cortar texto (Cut)');
     });
+
     document.addEventListener('paste', e => {
         if (!examActive) return;
         e.preventDefault();
@@ -570,11 +596,19 @@ function setupSecurity() {
         }
     });
 
-    window.addEventListener('blur', () => {
-        if (examActive) registerViolation('Cambio de ventana / pérdida de foco');
-    });
+    // Solo contar como cambio de pestaña/ventana si REALMENTE se sale de la pestaña
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden && examActive) registerViolation('Cambio de pestaña del navegador');
+        if (document.hidden && examActive) {
+            registerViolation('Cambio de pestaña o minimización del navegador');
+        }
+    });
+
+    window.addEventListener('blur', () => {
+        setTimeout(() => {
+            if (examActive && !document.hasFocus() && !document.hidden) {
+                registerViolation('Cambio de ventana fuera del examen');
+            }
+        }, 150);
     });
 
     document.addEventListener('fullscreenchange', () => {
@@ -590,7 +624,6 @@ function setupSecurity() {
 
 function registerViolation(reason = 'Intento de copia o salida detectada') {
     if (!examActive) return;
-    // Evita doble conteo si el navegador dispara blur y visibilitychange al mismo instante
     const now = Date.now();
     if (now - lastViolationTimestamp < 1200) return;
     lastViolationTimestamp = now;
