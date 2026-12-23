@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plataforma de Evaluación Diagnóstica - Física</title>
+    
+    <!-- Renderizador KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+    <div id="alert-banner" class="alert-banner hidden">
+        ⚠️ REGISTRO DE INFRACCIÓN: Intento de copia o salida detectada.
+    </div>
+
+    <!-- OVERLAY BLOQUEO DE INTENTOS / IP -->
+    <div id="attempt-blocked-overlay" class="overlay hidden">
+        <div class="overlay-card danger-border">
+            <h2 style="color: var(--danger);">Acceso Denegado</h2>
+            <p style="margin-top: 0.75rem; color: #334155;">
+                Has alcanzado el límite máximo de intentos permitidos (1 intento oficial + 1 intento adicional) para esta cédula o dirección IP.
+            </p>
+            <div id="blocked-student-info" style="margin-top: 1rem; font-weight: 700; color: var(--primary);"></div>
+        </div>
+    </div>
+
+    <!-- OVERLAY 1: CLAVE DE ACCESO INICIAL (CENES2026) -->
+    <div id="access-overlay" class="overlay">
+        <div class="overlay-card">
+            <div class="brand-badge">EVALUACIÓN DE FÍSICA GENERAL</div>
+            <h2>Acceso Restringido</h2>
+            <p style="margin-top: 0.5rem; color: #475569; font-size: 0.95rem;">
+                Ingrese la contraseña proporcionada por el docente para habilitar el registro.
+            </p>
+            <form id="access-form" onsubmit="event.preventDefault(); verifyAccessPassword();" style="margin-top: 1.25rem; text-align: left;">
+                <div class="form-group">
+                    <label for="access-password">Contraseña de la Prueba <span class="text-danger">*</span></label>
+                    <input type="password" id="access-password" class="form-control" placeholder="Ingrese la clave..." required autocomplete="off">
+                </div>
+                <p id="access-error" class="text-danger hidden" style="font-size: 0.85rem; margin-top: 0.5rem; font-weight: 600;">
+                    Contraseña incorrecta. Verifique e intente nuevamente.
+                </p>
+                <button type="submit" class="btn-primary-large" style="margin-top: 1.25rem;">Validar Contraseña</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- OVERLAY 2: REGISTRO DE ESTUDIANTE -->
+    <div id="start-overlay" class="overlay hidden">
+        <div class="overlay-card">
+            <div class="brand-badge">EVALUACIÓN DE FÍSICA GENERAL</div>
+            <h2 id="modal-title">Prueba Completa de Diagnóstico</h2>
+            <p id="modal-desc" style="margin-top: 0.5rem; color: #475569; font-size: 0.95rem;">Evaluación de 60 reactivos que abarca Unidades, Vectores, Cinemática, Dinámica, Estática, Trabajo, Potencia y Energía.</p>
+            <div id="attempt-indicator" style="margin-top: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--primary);"></div>
+            
+            <form id="student-form" onsubmit="event.preventDefault(); handleStartExam();" style="margin-top: 1rem; text-align: left;">
+                <div class="form-group">
+                    <label for="student-name">Nombres y Apellidos <span class="text-danger">*</span></label>
+                    <input type="text" id="student-name" class="form-control" placeholder="Ej. Juan Pérez" required>
+                </div>
+                <div class="form-group" style="margin-top: 0.85rem;">
+                    <label for="student-id">Número de Cédula / ID <span class="text-danger">*</span></label>
+                    <input type="text" id="student-id" class="form-control" placeholder="Ej. 1104567890" required pattern="[0-9]{8,13}" title="Ingrese solo números (entre 8 y 13 dígitos)">
+                </div>
+
+                <div class="rules-box">
+                    <ul>
+                        <li>⏱️ <strong>Tiempo límite:</strong> 70 minutos (Autoguardado continuo, no se reinicia al recargar)</li>
+                        <li>🔒 <strong>Seguridad:</strong> Pantalla completa obligatoria</li>
+                        <li>⚠️ <strong>Infracciones:</strong> Máximo 3 intentos de copia/salida antes del cierre automático</li>
+                        <li>⛔ <strong>Intentos:</strong> 1 intento oficial + 1 adicional (controlado por Cédula e IP)</li>
+                    </ul>
+                </div>
+                
+                <button type="submit" id="btn-start" class="btn-primary-large">Iniciar Examen</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- OVERLAY BLOQUEO PANTALLA COMPLETA -->
+    <div id="block-overlay" class="overlay hidden">
+        <div class="overlay-card danger-border">
+            <h2 style="color: var(--danger);">Examen Pausado</h2>
+            <p style="margin-top: 0.75rem; color: #334155;">Se ha detectado una salida de pantalla completa o intento de copia. Reingrese para continuar con la evaluación.</p>
+            <button id="btn-unlock" class="btn-primary" style="margin-top: 1.5rem; width: 100%;">Continuar Evaluación</button>
+        </div>
+    </div>
+
+    <!-- PLATAFORMA PRINCIPAL -->
+    <div class="app-layout">
+        <header class="main-header">
+            <div class="header-titles">
+                <h1>Plataforma de Evaluación Diagnóstica</h1>
+                <div class="header-subinfo">
+                    <span id="q-topic" class="topic-tag">UNIDADES Y VECTORES</span>
+                    <span id="student-info-display" class="student-tag">Estudiante: -</span>
+                </div>
+            </div>
+            <div class="header-timer">
+                <span class="timer-title">TIEMPO RESTANTE</span>
+                <div id="timer" class="timer-clock">70:00</div>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <main id="panel-exam" class="card-panel main-content">
+                <div>
+                    <div class="question-header">
+                        <h3 id="q-number">Pregunta 1 de 60</h3>
+                    </div>
+
+                    <div class="question-body">
+                        <div id="q-text" class="question-text">Cargando reactivo...</div>
+                        <div id="options-box" class="options-group"></div>
+                    </div>
+                </div>
+
+                <footer class="question-footer">
+                    <button id="btn-prev" class="btn-secondary" disabled>◄ Anterior</button>
+                    <button id="btn-next" class="btn-primary">Siguiente ►</button>
+                </footer>
+            </main>
+
+            <aside id="panel-side" class="card-panel sidebar">
+                <div class="progress-section">
+                    <div class="progress-labels">
+                        <span>Avance del Examen</span>
+                        <strong id="prog-val">0 / 60</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progress-bar" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="grid-section">
+                    <h4>Mapa de Reactivos</h4>
+                    <div id="questions-grid" class="questions-grid"></div>
+                </div>
+
+                <button id="btn-finish" class="btn-danger-outline">Finalizar Examen</button>
+            </aside>
+
+            <section id="panel-results" class="card-panel results-panel hidden">
+                <h2>Resumen de Evaluación</h2>
+                <div id="student-results-badge" style="margin-top: 0.5rem; color: var(--text-muted); font-weight: 600;"></div>
+                <div id="time-up-msg" class="alert-timeup hidden">El examen ha sido bloqueado o finalizado por límite de tiempo/infracciones.</div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span>Puntaje (1 a 60)</span>
+                        <strong id="res-score">0 / 60</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span>Calificación (1 a 10)</span>
+                        <strong id="res-grade10">0.00 / 10</strong>
+                    </div>
+                    <div class="stat-card danger">
+                        <span>Infracciones</span>
+                        <strong id="res-violations">0</strong>
+                    </div>
+                </div>
+
+                <!-- REGISTRO DETALLADO DE INFRACCIONES -->
+                <div id="violations-section" style="margin-bottom: 2rem;">
+                    <h3>Registro de Intentos de Copia / Infracciones</h3>
+                    <div id="violations-log-box" style="margin-top: 0.75rem;"></div>
+                </div>
+
+                <!-- BOTÓN PARA INTENTO ADICIONAL (SI APLICA) -->
+                <div id="retry-container" class="hidden" style="margin-bottom: 2rem;">
+                    <button id="btn-retry-exam" class="btn-primary">Realizar Intento Adicional (1 disponible)</button>
+                </div>
+
+                <!-- RETROALIMENTACIÓN PROTEGIDA CON CLAVE (LUIS2026) -->
+                <div class="feedback-lock-card">
+                    <h3>Revisión y Retroalimentación</h3>
+                    <div id="feedback-gate" style="margin-top: 0.75rem;">
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                            Ingrese la clave del docente para desbloquear la retroalimentación detallada.
+                        </p>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <input type="password" id="feedback-password" class="form-control" placeholder="Clave de retroalimentación" style="max-width: 280px;" autocomplete="off">
+                            <button type="button" id="btn-unlock-feedback" class="btn-primary">Ver Retroalimentación</button>
+                        </div>
+                        <p id="feedback-error" class="text-danger hidden" style="font-size: 0.85rem; margin-top: 0.5rem; font-weight: 600;">
+                            Clave incorrecta. No tiene autorización para ver la retroalimentación.
+                        </p>
+                    </div>
+                    <div id="review-box" class="hidden" style="margin-top: 1rem;"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
